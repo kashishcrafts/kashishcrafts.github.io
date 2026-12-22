@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Kashish Kalim Shaikh, computer engineering student and data science builder. Projects in machine learning, data analytics, and AI systems."
+    />
+    <title>Kashish Kalim Shaikh</title>
+    <script>
+      // Dev-only hook: append ?motion=on to force animations even when the OS
+      // prefers reduced motion. No effect in normal browsing.
+      (function () {
+        if (new URLSearchParams(location.search).get("motion") === "on") {
+          window.matchMedia = function (query) {
+            return {
+              matches: !query.includes("prefers-reduced-motion") && !query.includes("prefers-reduced-transparency"),
+              media: query,
+              onchange: null,
+              addListener: function () {},
+              removeListener: function () {},
+              addEventListener: function () {},
+              removeEventListener: function () {},
+              dispatchEvent: function () { return false; },
+            };
+          };
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
