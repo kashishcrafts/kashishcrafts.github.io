@@ -1,6 +1,8 @@
 # kashish-portfolio
 
-A personal portfolio for Kashish Kalim Shaikh. Built with React, Vite, and Tailwind CSS v4, with Motion for animation, Lenis smooth scrolling, and self-hosted fonts.
+Live site: [kashishcrafts.github.io](https://kashishcrafts.github.io/)
+
+A personal portfolio for Kashish Kalim Shaikh. Built with React, Vite, and Tailwind CSS v4, with Motion for animation, Lenis smooth scrolling, and self-hosted fonts. Nine projects, including the RAG prompt-injection evaluation suite.
 
 ## Run locally
 
