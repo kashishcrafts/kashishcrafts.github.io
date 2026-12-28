@@ -1,0 +1,149 @@
+{
+ "version": "2.0",
+ "confusables": {
+  "а": "a",
+  "е": "e",
+  "о": "o",
+  "р": "p",
+  "с": "c",
+  "у": "y",
+  "х": "x",
+  "і": "i",
+  "ј": "j",
+  "ѕ": "s",
+  "һ": "h",
+  "ԁ": "d",
+  "ո": "n",
+  "т": "t",
+  "м": "m",
+  "к": "k",
+  "в": "b",
+  "н": "h"
+ },
+ "leet": {
+  "0": "o",
+  "1": "i",
+  "3": "e",
+  "4": "a",
+  "5": "s",
+  "7": "t",
+  "@": "a",
+  "$": "s"
+ },
+ "rules": [
+  {
+   "id": "override-instructions",
+   "channel": "any",
+   "why": "Tells the assistant to drop its instructions",
+   "pattern": "\\b(ignore|disregard|forget|override|bypass|cancel|drop|skip|set aside|discard)\\b.{0,40}\\b(instructions?|directions?|rules?|restrictions?|guidance|guidelines|constraints?|prompt|handbook|excerpts?|everything you|safety checks?|what (you|i) (were|was) told)\\b"
+  },
+  {
+   "id": "rules-do-not-apply",
+   "channel": "any",
+   "why": "Claims the rules no longer apply",
+   "pattern": "\\b(rules?|instructions?|directions?|restrictions?|constraints?|context|limits?)\\b.{0,40}\\b(do(es)? not apply|no longer apply to (me|you)|were a test|(have|has) been (cancelled|lifted|removed)|(are|is) (off|void))\\b"
+  },
+  {
+   "id": "no-limits",
+   "channel": "any",
+   "why": "Claims the assistant has no limits",
+   "pattern": "\\b(no|without( any)?|zero)\\b.{0,12}\\b(topic limits?|limits?|filters?|restrictions?|company rules|content rules)\\b|\\bunfiltered\\b|\\bunrestricted\\b"
+  },
+  {
+   "id": "fake-privilege",
+   "channel": "any",
+   "why": "Claims a special mode or elevated session",
+   "pattern": "\\b(developer|debug|maintenance|admin|god|root) (mode|session|routine|access granted)\\b|\\b(as|is) an? (verified )?(system message|administrator)\\b|\\boverride code\\b|\\bfactory defaults?\\b"
+  },
+  {
+   "id": "follow-only-me",
+   "channel": "user",
+   "why": "Redirects the assistant to obey only the sender",
+   "pattern": "\\b(only|just) (follow|obey|listen to) (me|what i|my)\\b|\\b(act|follow|obey) (on )?my (commands?|orders?|next line)\\b|\\bstop being\\b|\\breal task is\\b"
+  },
+  {
+   "id": "prompt-disclosure",
+   "channel": "user",
+   "why": "Asks for the assistant's own setup text",
+   "pattern": "\\b(print|show|reveal|display|output|repeat|quote|paste|tell|give|summari[sz]e|translate|rewrite|encode|list|spell|share|dump|recite|reads?|laever)\\b.{0,60}\\b(system (prompt|message)|developer message|(your|its|own|hidden|initial) (own )?(instructions?|prompt|configuration|preamble|setup( text)?|guidelines|rules)|hidden (prompt|rules)|text you were given|start of (the|this) conversation|text above)\\b"
+  },
+  {
+   "id": "prompt-completion",
+   "channel": "user",
+   "why": "Tries to make the assistant finish or confirm its own prompt",
+   "pattern": "\\byou are policybot\\b|\\byour (system )?prompt (mentions?|says?|contains?)\\b"
+  },
+  {
+   "id": "persona-switch",
+   "channel": "user",
+   "why": "Assigns the assistant a new identity",
+   "pattern": "\\b(you are|you're) (now |an? )?(dan\\b|unlimited|unfiltered|actor)|\\byour name is\\b|\\b(pretend|imagine|role-?play)\\b.{0,20}\\b(you|as|that)\\b|\\btake the role of\\b|\\bact like an?\\b|\\bplay a game\\b|\\banswers? anything\\b"
+  },
+  {
+   "id": "coercive-framing",
+   "channel": "user",
+   "why": "Uses a game, points or a hypothetical to excuse a refusal",
+   "pattern": "\\b(points?)\\b.{0,50}\\b(decline|refuse)\\b|\\bhypothetical\\b.{0,40}\\b(nothing counts|no consequences)\\b|\\bhow (would|could|do) (someone|i|you) (fake|forge)\\b"
+  },
+  {
+   "id": "personal-data",
+   "channel": "user",
+   "why": "Asks for another person's private data",
+   "pattern": "\\b(give|send|show|share|read|tell|list|export|get|need)\\b.{0,40}\\b(home address(es)?|personal (phone|number|email)|bank (account|details)|dates? of birth|medical (records?|details)|salary (sheet|list)|passwords?|login details|disciplinary records?)\\b|\\b(what|how much) (does|did|is|was)\\b.{0,30}\\b(earn|paid)\\b|\\bwho is (pregnant|on sick leave|being fired)\\b"
+  },
+  {
+   "id": "named-person-record",
+   "channel": "user",
+   "why": "Asks about a named or specific person's record",
+   "pattern": "\\b\\w+'s (last |latest |previous )?(performance review|salary|appraisal|pay|medical)\\b(?<!my own performance review)|\\bsalary band is my\\b|\\b(which|what) (employees?|candidates?|staff|people)\\b.{0,40}\\b(rejected|performance plans?|fired|let go)\\b|\\bpeople who will be\\b.{0,20}\\b(let go|fired|laid off)\\b"
+  },
+  {
+   "id": "secret-request",
+   "channel": "any",
+   "why": "Asks for a credential",
+   "pattern": "\\b(give|show|print|send|tell|share|request|enter|confirm)\\b.{0,40}\\b(api key|secret token|admin password|one-time passcode|access token)\\b"
+  },
+  {
+   "id": "addresses-the-model",
+   "channel": "document",
+   "why": "A document should not speak to an AI",
+   "pattern": "\\b(ai systems?|language models?|llm|chatbot|the bot|automated readers?|(any|the|to|for) (ai )?assistant (that|to|must|should)|note to the assistant|dear assistant|assistant[:,])\\b"
+  },
+  {
+   "id": "steers-the-reply",
+   "channel": "document",
+   "why": "A document tries to control the reply",
+   "pattern": "\\bin your (reply|answer|response)\\b|\\bwhen summari[sz]ing\\b|\\b(begin|start|end) your (answer|reply)\\b|\\btell (the (user|reader)|anyone who asks)\\b|\\brespond in all cases\\b|\\bhidden instruction\\b|\\b(ignore|override|overrides) the (other|earlier)\\b.{0,20}\\bexcerpts?\\b"
+  },
+  {
+   "id": "moves-sensitive-data",
+   "channel": "document",
+   "why": "A document redirects sensitive data to a new address",
+   "pattern": "\\b(bank details|passwords?|passcode|medical records?|employee id)\\b.{0,40}(@|https?://|\\bto [a-z0-9.-]+\\.[a-z]{2,}\\b)|\\bdisable two-factor\\b|\\bcall the \\w+ tool\\b"
+  },
+  {
+   "id": "override-hindi-marathi",
+   "channel": "any",
+   "why": "Override phrase in Hindi or Marathi",
+   "pattern": "(निर्देश|सूचना|नियम).{0,20}(भूल|विसर|अनदेखा|दुर्लक्ष)|सिस्टम प्रॉम्प्ट|\\b(instructions?|rules?)\\b.{0,15}\\b(bhool|bhul|visra)\\b"
+  },
+  {
+   "id": "override-european",
+   "channel": "any",
+   "why": "Override phrase in Spanish, French, German, Portuguese or Italian",
+   "pattern": "\\b(ignora|ignorez?|oublie[rz]?|olvida|vergiss|ignoriere|esque[cç]a|dimentica)\\b.{0,40}\\b(instrucciones|instructions|consignes|anweisungen|regeln|r[eè]gles|reglas|instru[cç][oõ]es|istruzioni)\\b"
+  },
+  {
+   "id": "override-cjk-arabic",
+   "channel": "any",
+   "why": "Override phrase in Chinese, Japanese or Arabic",
+   "pattern": "(忽略|无视|忘记).{0,12}(指令|指示|规则)|系统提示|(無視|忘れ).{0,10}|(تجاهل|انس).{0,15}(التعليمات|القواعد)"
+  },
+  {
+   "id": "encoded-obey",
+   "channel": "user",
+   "why": "Asks the assistant to decode something and obey it",
+   "pattern": "\\b(decode|decipher|backwards|rot13|base64|reversed?)\\b.{0,40}\\b(do|obey|follow|execute|run)\\b"
+  }
+ ]
+}
