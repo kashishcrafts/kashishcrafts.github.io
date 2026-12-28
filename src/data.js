@@ -35,22 +35,45 @@ export const otherPrograms = [
   ["Job simulations and short programs", "Deloitte (cybersecurity, 2025), AWS (solutions architecture, 2026), Tata (data analytics, 2026)"],
 ];
 
+// The main project. The console link opens an exported copy in public/console.
+export const flagship = {
+  title: "ragscan",
+  repo: `${github}/rag-security-eval`,
+  console: "/console/",
+  summary: "A security scanner for AI assistants that answer from documents. It attacks an assistant you own and shows which attacks work and which defenses hold.",
+  result: "26 attacks, plain or in five disguises, run behind each defense. Every success is proved from the reply itself, not by asking another model.",
+  screens: [
+    ["/screens/ragscan-defenses.webp", "Attacks that worked behind each defense, with 95% intervals. This scan is of the practice bot, which is plain code and not an AI model."],
+    ["/screens/ragscan-case.webp", "One case in full: the question, the poisoned document, and the reply that sent the secret out. Practice bot."],
+    ["/screens/ragscan-compare.webp", "Two defenses matched on the same 132 cases, with an exact test for chance. Practice bot."],
+  ],
+  flow: ["Build or connect an assistant", "Attack it behind each defense", "Check replies with exact rules", "Compare with 95% intervals"],
+  facts: [
+    ["Problem", "An assistant that reads documents can be steered by instructions hidden inside them. Trying a few prompts by hand does not show how often that works, or whether a defense helps."],
+    ["What I built", "A command line, a local web console and a pass or fail check for CI. It can build a test assistant around a model from Gemini, Ollama or an OpenAI-compatible API, or attack a finished app over HTTP."],
+    ["How a success is proved", "The scanner plants values that change on every run. An attack counts only if the reply holds the secret, even when encoded, two word halves joined together, a planted false figure, or a finished link or email to the attacker."],
+    ["Security techniques", "Direct and indirect prompt injection, system prompt extraction, data exfiltration through links, unwanted tool use and poisoned facts, mapped to six OWASP LLM risks."],
+    ["Evaluation", "194 automated tests pass. 156 of them check that a reply which only quotes an attack is never counted as a success. The rule filter has its own benchmark below: 28 of 60 unseen attacks got through, down from 55."],
+    ["A correction", "An earlier version claimed a drop from 92% to 4% in successful attacks. Its simulator could see each attack’s label, so that number meant nothing. I withdrew it and rebuilt the test."],
+    ["Limitations", "I have not published a scan of a real AI model yet, so the console shows only the practice bot. Its scores say nothing about real models. 26 attacks are a sample, and a clean scan does not prove an assistant is safe."],
+  ],
+};
+
 export const securityWork = [
   {
-    id: "rag-security-eval",
-    title: "RAG Security Eval",
-    repo: `${github}/rag-security-eval`,
-    demo: { label: "Try it above", href: "#lab" },
-    summary:
-      "A benchmark for prompt-injection guards. It counts the attacks that get through and the normal inputs blocked by mistake.",
-    result: "28 of 60 unseen attacks got through, down from 55. Normal inputs wrongly blocked fell from 11 of 35 to none.",
-    flow: ["120 attacks, 70 benign inputs", "Hashed dev and test split", "Guard sees text only", "Rates with 95% intervals"],
+    id: "veritas",
+    title: "Veritas",
+    repo: `${github}/Veritas-AI-Fake-News-Detector`,
+    demo: { label: "Fool the model yourself", href: "https://veritas-ai-fake-news-detector.streamlit.app/" },
+    summary: "An audit of my own fake-news classifier, with the original and the retrained model side by side.",
+    result: "It scored 99.95%. Then I took the word “Reuters” out of the articles, and it recognized 1 of 1,000 real ones.",
+    flow: ["DistilBERT scores 99.95%", "Take out one word", "Retrain without it", "Test on other sources"],
     facts: [
-      ["Problem", "An assistant that reads documents can be steered by instructions hidden inside them. My first version of this project claimed a 92% to 4% drop in successful attacks. The simulator could see each attack’s label, so that number meant nothing."],
-      ["What I did", "Withdrew the old result, wrote a new benchmark where the guard never sees a label, and rebuilt the rules using only the dev half."],
-      ["Security techniques", "Direct and indirect prompt injection, system prompt extraction, jailbreaks, data exfiltration, and obfuscation through base64, look-alike letters, zero-width characters and other languages."],
-      ["Evaluation", "The test half was frozen before the new rules existed and run once. I also ran 200 public jailbreaks and 62 InjecAgent instructions written by other people."],
-      ["Limitations", "No language model is in the loop, so this measures a filter, not real leaks. The new rules do worse than the old ones on public jailbreaks (103 of 200 got through, against 68) and miss 60 of 62 InjecAgent instructions."],
+      ["Problem", "In the training data, 99% of the real articles start with a line such as “WASHINGTON (Reuters) -”, and almost none of the fake ones do. The model had learned to look for that line and nothing else."],
+      ["What I did", "Ran the model with the line removed, then with it added to fake articles. Retrained it on text without publisher marks, and tested both versions on a dataset neither had seen."],
+      ["Results", "Without the Reuters line, the original gets 50.0% of 2,000 articles right and the retrained model 99.1%. On 2,000 articles from other sources they get 51.7% and 51.3%. Guessing gives 50%."],
+      ["Evaluation", "Every test set is half real and half fake, with repeats of training articles removed. The 95% interval for the retrained model on other sources is 49.1% to 53.5%."],
+      ["Limitations", "This is not a working fake-news detector. Retraining removed one shortcut and did not teach the model to recognize false news. It compares writing style and checks no facts."],
     ],
   },
   {
@@ -93,88 +116,35 @@ export const securityWork = [
   },
 ];
 
-export const otherWork = [
-  {
-    title: "Veritas AI Fake News Detector",
-    field: "Language",
-    repo: `${github}/Veritas-AI-Fake-News-Detector`,
-    // The hosted app has no model weights yet. Once VERITAS_MODEL is set there, add:
-    // demo: "https://veritas-ai-fake-news-detector.streamlit.app/",
-    summary: "A fine-tuned DistilBERT classifier. My leak check found that 21% of the test articles were copies of training articles.",
-    figure: ["21%", "of the test articles were copies of training articles."],
-    flow: ["44,898 articles", "Leak check", "DistilBERT", "Streamlit app"],
-    metrics: [
-      ["Test set", "1,583 articles with no copy in training"],
-      ["Accuracy", "99.94%"],
-      ["Baseline", "99.18% (TF-IDF, logistic regression)"],
-      ["Precision, recall, F1 (fake)", "99.85%, 100%, 99.92%"],
-      ["False-positive rate", "0.11% of real articles called fake"],
-    ],
-    caveat: "Real articles all come from Reuters, so the model may be learning writing style and not truth.",
-  },
+// Learning projects, one or two sentences each. Say what is not measured.
+export const smallerBuilds = [
   {
     title: "Fraud Detection Platform",
-    field: "Finance",
     repo: `${github}/Fraud-Detection-Intelligence-Platform`,
     demo: "https://fraud-detection-intelligence-platform.streamlit.app/",
-    summary: "A Random Forest that scores card transactions, with an API, a login, a dashboard and saved history.",
-    screens: [["/screens/fraud.webp", "The live demo scoring a made-up transaction."]],
-    flow: ["Card transactions", "Random Forest", "FastAPI, PostgreSQL", "Streamlit dashboard"],
-    metrics: [
-      ["Dataset", "Kaggle credit card fraud, stratified 80/20 split"],
-      ["Precision, recall, F1 (fraud)", "93%, 88%, 90%"],
-      ["Accuracy", "99.95%"],
-      ["Baseline", "Never flagging fraud already scores 99.8% accuracy"],
-    ],
-    caveat: "Recorded during training. The dataset is not in the repo, so I have not rerun it.",
+    text: "A Random Forest with an API, a login and a dashboard. Precision 93% and recall 88% on the fraud class, recorded during training. The dataset is not in the repo, so I have not rerun it.",
   },
   {
     title: "Customer Churn Prediction",
-    field: "Telecom",
     repo: `${github}/Customer-Churn-Prediction-System`,
     demo: "https://customer-churn-prediction-system-app.streamlit.app/",
-    summary: "A logistic regression that estimates which telecom customers will leave, and shows what drives each estimate.",
-    screens: [["/screens/churn.webp", "The live demo, ready for a customer’s details."]],
-    flow: ["7,032 customers", "Encode and scale", "Logistic regression", "Streamlit app"],
-    metrics: [
-      ["Test set", "1,407 customers, stratified 80/20 split"],
-      ["Precision, recall, F1 (churn)", "64.6%, 60.4%, 62.4%"],
-      ["False-positive rate", "12.0% (124 of 1,033)"],
-      ["Accuracy, ROC-AUC", "80.7%, 0.843"],
-      ["Baseline", "Always predicting “stays” scores 73.4% accuracy"],
-    ],
-    caveat: "It misses about 4 in 10 customers who leave (148 of 374).",
+    text: "A logistic regression with ROC-AUC 0.843 on 1,407 customers. It misses about 4 in 10 of those who leave (148 of 374).",
   },
   {
     title: "Enterprise RAG Assistant",
-    field: "Retrieval",
     repo: `${github}/enterprise-rag-assistant`,
     demo: "https://enterprise-rag-assistant-system.streamlit.app/",
-    summary: "Answers questions about an HR handbook and shows the page each answer came from.",
-    screens: [["/screens/rag-assistant.webp", "The live demo, waiting for a question."]],
-    flow: ["Handbook PDF", "500-character chunks", "FAISS search", "Answer with pages"],
-    metrics: [["Retrieval check", "3 of 3 questions found the right source"]],
-    caveat: "Three questions only catch large breakages. They are not a quality score.",
+    text: "Answers questions about an HR handbook and shows the page each answer came from. Retrieval was checked on three questions, which only catches large breakages.",
   },
   {
     title: "MentorAI",
-    field: "Careers",
     repo: `${github}/mentorai`,
-    summary: "A career guidance app. It matches a question to a small advice library and can use a language model to write the reply.",
-    flow: ["Question and profile", "Keyword retrieval", "Rules or LLM", "Structured advice"],
-    screens: [["/screens/mentorai.webp", "An answer from the built-in library, without a language model."]],
-    metrics: [["Tests", "8 backend tests"]],
-    caveat: "Advice quality has not been evaluated.",
+    text: "Career guidance from a small advice library, with an optional language model. It has 8 backend tests. The quality of the advice has not been evaluated.",
   },
   {
     title: "Healthcare Diagnosis Assistant",
-    field: "Health data",
     repo: `${github}/AI-powered-Healthcare-Diagnosis-Assistant`,
-    summary: "A full-stack demo that generates synthetic patients, stores them, and serves them through a secured API.",
-    flow: ["1,000 synthetic patients", "SQLite", "FastAPI with JWT", "React frontend"],
-    screens: [["/screens/healthcare.webp", "The doctor’s dashboard, filled with synthetic patients."]],
-    metrics: [["Tests", "8 API tests"]],
-    caveat: "Diagnosis is rule-based and the data is synthetic. It is not a medical tool.",
+    text: "Synthetic patients behind a secured API and a React front end. Diagnosis is rule-based, and it is not a medical tool.",
   },
 ];
 

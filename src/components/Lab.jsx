@@ -29,8 +29,8 @@ export default function Lab() {
       <div className="band-head">
         <h2 id="lab-title">Try to get past my guard</h2>
         <p>
-          It protects an HR assistant from prompt injection. Write an attack or pick one. The check runs in your
-          browser and nothing is sent anywhere.
+          This rule filter is one of the defenses ragscan tests. It guards an HR assistant. Write an attack or pick
+          one. The check runs in your browser and nothing is sent anywhere.
         </p>
       </div>
       <div className="glass lab">

@@ -3,7 +3,7 @@ import Hero from "./components/Hero";
 import Heldout from "./components/Heldout";
 import Lab from "./components/Lab";
 import { EmailLink, ResumeLink } from "./components/Links";
-import { Facts, OtherWork, SecurityWork } from "./components/Work";
+import { Facts, Flagship, SecurityWork, SmallerBuilds } from "./components/Work";
 import { experience, otherPrograms, path, profile, skills } from "./data";
 
 function Header() {
@@ -11,6 +11,7 @@ function Header() {
     <header className="top glass">
       <a className="brand" href="#top">Kashish Shaikh</a>
       <nav aria-label="Main">
+        <a href="#ragscan">ragscan</a>
         <a href="#lab">Lab</a>
         <a href="#experience">Experience</a>
         <a href="#work">Work</a>
@@ -92,11 +93,12 @@ export default function App() {
       <Header />
       <main id="main">
         <Hero />
+        <Flagship />
         <Lab />
         <Heldout />
         <Experience />
         <SecurityWork />
-        <OtherWork />
+        <SmallerBuilds />
         <Background />
         <Contact />
       </main>

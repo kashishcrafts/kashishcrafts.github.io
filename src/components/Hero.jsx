@@ -79,8 +79,8 @@ export default function Hero() {
           </div>
           <div className="pitch">
             <p>
-              My focus is LLM security and adversarial machine learning. I test AI systems for prompt injection and
-              data leakage, and I build the machine learning behind them. {profile.goal}
+              My focus is LLM security and adversarial machine learning. I built <a href="#ragscan">ragscan</a>, a
+              scanner that attacks AI assistants which answer from documents and shows which defenses hold. {profile.goal}
             </p>
             <p className="actions">
               <ResumeLink className="button" />
