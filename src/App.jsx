@@ -31,7 +31,7 @@ function Experience() {
         <article key={`${job.company} ${job.period}`} className="job">
           <header>
             <h3>{job.company}</h3>
-            <p>{job.role}, {job.place.toLowerCase()}</p>
+            <p>{job.role}{job.team ? `, ${job.team}` : ""}, {job.place.toLowerCase()}</p>
             <p>{job.period}</p>
           </header>
           <div className="glass job-body">
