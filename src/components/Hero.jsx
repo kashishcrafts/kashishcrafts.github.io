@@ -75,7 +75,7 @@ export default function Hero() {
             <strong>{profile.name}</strong>
             <span>{profile.study}</span>
             <span>{profile.college}</span>
-            <a href="#experience">Full-stack web intern at AISE360, 2026</a>
+            <a href="#experience">Web and AI intern at AISE360, 2026</a>
           </div>
           <div className="pitch">
             <p>

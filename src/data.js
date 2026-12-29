@@ -13,21 +13,20 @@ export const profile = {
 };
 
 // Work done for a company. Keep personal projects out of this list.
-// The AISE360 entry follows the details on her internship certificate.
 export const experience = [
   {
-    role: "Full-Stack Web Development Intern",
-    team: "E-Commerce team",
-    company: "AISE360",
+    role: "Web Development and AI Intern",
+    company: "AISE360 Pvt Ltd",
     place: "Virtual",
-    period: "10 January to 10 February 2026",
+    period: "January to March 2026",
     points: [
-      "Developed responsive UI components using React.",
-      "Managed backend services and database integration.",
-      "Collaborated on API architecture and Git version control.",
+      "Built front-end pages and back-end APIs for web applications, and deployed them.",
+      "Worked on login, access control and input validation.",
+      "Built a chatbot-style assistant feature.",
+      "Prepared data and worked with a machine learning model.",
     ],
     relevance:
-      "This was web engineering work: React components, backend services, database integration and API design. It is the kind of system my security work reviews and tests.",
+      "This is the kind of system my security work is about: an AI assistant, the API behind it, and the checks that decide who can use it.",
   },
 ];
 
