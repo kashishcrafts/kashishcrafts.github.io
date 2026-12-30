@@ -164,7 +164,11 @@ textarea::placeholder { color: var(--dim); }
 .job h3 { font-size: clamp(2.2rem, 4.8vw, 4.5rem); margin-bottom: 0.6rem; }
 .job-body { padding: clamp(1.25rem, 3vw, 2.5rem); display: grid; gap: 1.25rem; }
 .job-body ul { padding-left: 1.15rem; display: grid; gap: 0.6rem; font-size: 1.15rem; line-height: 1.45; }
-.programs { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--edge); }
+.jobs { margin-top: clamp(1.5rem, 3vw, 2.5rem); padding: 0 clamp(1.25rem, 3vw, 2.75rem); }
+.jobs article { display: grid; gap: 0.5rem 2.5rem; padding-block: clamp(1.25rem, 2vw, 1.75rem); border-top: 1px solid var(--edge); }
+.jobs article:first-child { border-top: 0; }
+.jobs h3 { font-size: clamp(1.6rem, 2.4vw, 2.2rem); line-height: 1.1; }
+.jobs .facts { grid-column: 1 / -1; }
 
 /* Flagship and security spreads */
 .flagship { display: grid; gap: clamp(1.25rem, 2.5vw, 2rem); }
@@ -185,6 +189,7 @@ textarea::placeholder { color: var(--dim); }
 .opener-shots { display: grid; gap: 1rem; }
 .shot a { display: block; border-radius: 22px; padding: 7px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.34); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 40px 80px -40px rgba(2, 4, 18, 0.9); }
 .shot img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 22px; }
 .shot figcaption { margin-top: 0.7rem; color: var(--dim); font-size: 0.98rem; }
 
 .flow { display: flex; flex-wrap: wrap; gap: 0.5rem 0; }
@@ -200,9 +205,10 @@ details > .facts { padding-top: 0.5rem; }
 
 /* Smaller builds */
 .builds { list-style: none; margin: 0; padding: 0 clamp(1.25rem, 3vw, 2.75rem); }
-.builds li { display: grid; gap: 0.5rem 2.5rem; padding-block: clamp(1.25rem, 2vw, 1.75rem); border-top: 1px solid var(--edge); }
+.builds li { display: grid; gap: 1rem clamp(1.5rem, 4vw, 3.5rem); padding-block: clamp(1.25rem, 2.75vw, 2.5rem); border-top: 1px solid var(--edge); }
 .builds li:first-child { border-top: 0; }
 .builds h3 { font-size: clamp(1.5rem, 2vw, 1.9rem); line-height: 1.15; }
+.builds li > div { display: grid; gap: 0.75rem; max-width: 60ch; }
 .build-links { display: flex; gap: 1.25rem; white-space: nowrap; }
 
 /* Background and contact */
@@ -234,7 +240,6 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.
 @media (min-width: 40rem) {
   .opener-shots { grid-template-columns: 1fr 1fr; }
   .opener-shots .shot:first-child { grid-column: 1 / -1; }
-  .programs .facts { grid-template-columns: 1fr 1fr; gap: 2rem; }
 }
 
 @media (min-width: 62rem) {
@@ -248,7 +253,8 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.
   .spread-body { grid-template-columns: 1fr 1.25fr; }
   .spread-body .flow { grid-column: 1 / -1; border-top: 1px solid var(--edge); padding-top: 1.5rem; }
   .pair { grid-template-columns: 1fr 1.1fr; }
-  .builds li { grid-template-columns: 1fr 2fr 9rem; align-items: baseline; }
+  .builds li { grid-template-columns: 1.1fr 1fr; align-items: center; }
+  .jobs article { grid-template-columns: 1fr 1.1fr 1.4fr; align-items: baseline; }
 }
 
 @media (prefers-reduced-motion: reduce) {

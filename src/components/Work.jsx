@@ -30,6 +30,18 @@ function Shot({ item: [src, caption] }) {
   );
 }
 
+// Captions are part of the picture, and the films have no sound.
+function Film({ name, title, caption }) {
+  return (
+    <figure className="shot film">
+      <video controls muted playsInline preload="none" poster={`/videos/${name}.webp`} width="1280" height="720" aria-label={`Demo video of ${title}`}>
+        <source src={`/videos/${name}.mp4`} type="video/mp4" />
+      </video>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
 export function Flagship() {
   const item = flagship;
   return (
@@ -39,6 +51,7 @@ export function Flagship() {
         <p>{item.summary}</p>
       </div>
       <div className="opener opener-shots">
+        <Film name={item.film[0]} title={item.title} caption={item.film[1]} />
         {item.screens.map((shot) => <Shot key={shot[0]} item={shot} />)}
       </div>
       <div className="spread-body glass">
@@ -65,13 +78,16 @@ export function Flagship() {
 
 // Each project opens on one image that states its point.
 const OPENERS = {
-  veritas: () => (
-    <div className="opener glass opener-note">
-      <p>
-        <mark>WASHINGTON (Reuters) -</mark> You will not believe what these people just did.
-      </p>
-      <small>With the marked words in front, the original model calls this made-up tabloid text real. Without them, fake.</small>
-    </div>
+  veritas: ({ item }) => (
+    <>
+      <div className="opener glass opener-note">
+        <p>
+          <mark>WASHINGTON (Reuters) -</mark> You will not believe what these people just did.
+        </p>
+        <small>With the marked words in front, the original model calls this made-up tabloid text real. Without them, fake.</small>
+      </div>
+      <Film name={item.film[0]} title={item.title} caption={item.film[1]} />
+    </>
   ),
   "threat-intelligence": () => (
     <div className="opener glass opener-number">
@@ -84,6 +100,7 @@ const OPENERS = {
   ),
   netsentinel: ({ item }) => (
     <div className="opener opener-shots">
+      <Film name={item.film[0]} title={item.title} caption={item.film[1]} />
       {item.screens.map((shot) => <Shot key={shot[0]} item={shot} />)}
     </div>
   ),
@@ -137,16 +154,19 @@ export function SmallerBuilds() {
       <ul className="builds glass">
         {smallerBuilds.map((item) => (
           <li key={item.title}>
-            <h3>{item.title}</h3>
-            <p>{item.text}</p>
-            <p className="build-links">
-              <a href={item.repo} aria-label={`Code for ${item.title}`}>Code</a>
-              {item.demo && <a href={item.demo} aria-label={`Live demo of ${item.title}`}>Live demo</a>}
-            </p>
+            <Film name={item.film} title={item.title} />
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+              <p className="build-links">
+                <a href={item.demo} aria-label={`Live demo of ${item.title}`}>Live demo</a>
+                <a href={item.repo} aria-label={`Code for ${item.title}`}>Code</a>
+              </p>
+            </div>
           </li>
         ))}
       </ul>
-      <p className="fine after">Live demos sleep when idle. Press the wake-up button and allow about a minute.</p>
+      <p className="fine after">The demos run in your browser, so they are always on. They use the same trained models and rules as the projects. The handbook demo is the exception: it searches by words, and says so.</p>
     </section>
   );
 }

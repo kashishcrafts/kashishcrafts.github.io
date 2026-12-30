@@ -22,28 +22,36 @@ function Header() {
 }
 
 function Experience() {
+  const [main, ...others] = experience;
   return (
     <section id="experience" className="band" aria-labelledby="experience-title">
       <div className="band-head">
         <h2 id="experience-title">Experience</h2>
       </div>
-      {experience.map((job) => (
-        <article key={`${job.company} ${job.period}`} className="job">
-          <header>
+      <article className="job">
+        <header>
+          <h3>{main.company}</h3>
+          <p>{main.role}, {main.place.toLowerCase()}</p>
+          <p>{main.period}</p>
+        </header>
+        <div className="glass job-body">
+          <ul>
+            {main.points.map((point) => <li key={point}>{point}</li>)}
+          </ul>
+          <p>{main.relevance}</p>
+        </div>
+      </article>
+      <div className="glass jobs">
+        {others.map((job) => (
+          <article key={job.company}>
             <h3>{job.company}</h3>
-            <p>{job.role}, {job.place.toLowerCase()}</p>
-            <p>{job.period}</p>
-          </header>
-          <div className="glass job-body">
-            <ul>
-              {job.points.map((point) => <li key={point}>{point}</li>)}
-            </ul>
-            <p>{job.relevance}</p>
-          </div>
+            <p><strong>{job.role}</strong>{job.place && `, ${job.place.toLowerCase()}`}<br />{job.period}</p>
+            <p>{job.points.join(" ")}</p>
+          </article>
+        ))}
+        <article>
+          <Facts rows={otherPrograms} />
         </article>
-      ))}
-      <div className="programs">
-        <Facts rows={otherPrograms} />
       </div>
     </section>
   );

@@ -6,7 +6,7 @@ Prompt injection is hidden text, so the page is about seeing through things. A g
 
 - **Thermal field** (`Field.jsx`): a small WebGL shader. Warm near the pointer, hot behind the headline and the sign-off, cooler behind reading matter. It holds still for reduced motion and on touch devices. A CSS gradient stands in without WebGL.
 - **Lens** (`Hero.jsx`): drifts until the visitor takes over. The hidden words live in CSS, not in the page, so no screen reader, search engine or AI takes them for content.
-- **Console** (`public/console/`): exported from ragscan, which shares these colors and type. Practice runs keep their label wherever a number shows.
+- **Console** (`public/console/`): exported from ragscan, which has its own plain test-report look. Practice runs keep their label wherever a number shows.
 - **Held-out squares** (`Heldout.jsx`): one square per real test, worked out in the browser by the same guards that were benchmarked.
 
 ## Color
@@ -31,4 +31,4 @@ Prompt injection is hidden text, so the page is about seeing through things. A g
 - Content is never hidden waiting for JavaScript or scroll.
 - No sample data or stock figures. Screens are real captures.
 
-The other projects share this look: `glass_theme.py` in the Streamlit apps, `frontend/src/glass.css` in NetSentinel, MentorAI and the healthcare app.
+This look belongs to the portfolio alone. Each page in `public/demos/` has its own colors, type and layout, taken from its subject: a phone bill, a page of newsprint, a marked-up handbook.

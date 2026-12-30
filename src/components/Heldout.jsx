@@ -98,7 +98,7 @@ export default function Heldout() {
 
       <p className="after">
         The new rules still miss almost half of the attacks, so a filter like this should never be the only
-        defense. <a href="https://github.com/kashishcrafts/rag-security-eval">Read the method and every miss</a>
+        defense. <a href="https://github.com/kashishcrafts/ragscan">Read the method and every miss</a>
       </p>
     </section>
   );

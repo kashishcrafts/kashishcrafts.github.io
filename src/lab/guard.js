@@ -1,4 +1,4 @@
-// The same guards as bench/guards.py in rag-security-eval. The rule files are
+// The same guards as bench/guards.py in ragscan. The rule files are
 // copied from that repo, so what runs here is what was measured.
 import rulesV1 from "./rules_v1.json" with { type: "json" };
 import rulesV2 from "./rules_v2.json" with { type: "json" };
