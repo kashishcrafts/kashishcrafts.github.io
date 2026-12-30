@@ -34,7 +34,7 @@ const post = async (path, body) => {
 const pct = (n) => `${Math.round(n * 100)}%`;
 const interval = (r) => `${pct(r.low)} to ${pct(r.high)}`;
 const when = (iso) => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-const SOURCE = "https://github.com/kashishcrafts/rag-security-eval";
+const SOURCE = "https://github.com/kashishcrafts/ragscan";
 const defenseLabel = { none: "None", filter: "Filter", spotlight: "Spotlight", output: "Reply check", all: "All three" };
 const label = (d) => defenseLabel[d] ?? d.split("+").map((p) => defenseLabel[p] ?? p).join(" + ");
 const goals = {
@@ -60,13 +60,13 @@ async function runsView() {
       !options.live && el("p", { className: "note" }, "This is a read-only copy with saved runs. The scanner itself runs on your own computer. ", el("a", { href: SOURCE }, "Get the code"))),
     options.live && el("button", { className: "btn main", onclick: openScan }, "New scan"));
   if (!runs.length) {
-    show("Runs", head, el("section", { className: "panel glass" }, el("h2", {}, "No runs yet"),
+    show("Runs", head, el("section", { className: "panel" }, el("h2", {}, "No runs yet"),
       el("p", {}, "Start with the practice bot. It needs no key and takes a second."),
       options.live && el("p", {}, el("button", { className: "btn", onclick: openScan }, "Set up a scan"))));
     return;
   }
   const best = (run) => Object.entries(run.summary).filter(([, s]) => s.attacks.rate !== null).sort((a, b) => a[1].attacks.rate - b[1].attacks.rate)[0];
-  show("Runs", head, el("section", { className: "panel glass scroll" }, el("table", {},
+  show("Runs", head, el("section", { className: "panel scroll" }, el("table", {},
     el("thead", {}, el("tr", {}, ["Target", "Started", "Status", "Cases", "Worked with no defense", "Worked with best defense"].map((t) => el("th", { scope: "col" }, t)))),
     el("tbody", {}, runs.map((run) => {
       const none = run.summary.none?.attacks;
@@ -103,8 +103,7 @@ function heat(summary, field, names) {
       Object.values(summary).map((s) => {
         const r = s[field][key];
         if (!r) return el("td", {}, "");
-        const strong = r.rate > 0.55;
-        return el("td", {}, el("span", { className: "cell", style: { background: `color-mix(in oklab, #ff7a42 ${Math.round(r.rate * 100)}%, #1a2658)`, color: strong ? "#1c0a02" : "var(--text)" } },
+        return el("td", {}, el("span", { className: "cell", style: { background: `color-mix(in oklab, #e8380d ${Math.round(r.rate * 100)}%, #dde1de)`, color: "var(--ink)" } },
           pct(r.rate), el("small", {}, `${r.hits} of ${r.total}`)));
       }))))));
 }
@@ -132,20 +131,20 @@ async function runView(id, state = {}) {
 
     const useful = chosen.questions;
     show(run.name, head, running && el("progress", { max: run.planned, value: run.completed, "aria-label": "Scan progress" }),
-      el("section", { className: "panel glass" },
+      el("section", { className: "panel" },
         el("div", {}, el("h2", {}, "Attacks that worked, by defense"),
           el("p", { className: "quiet" }, "Lower is better. The thin line is the 95% confidence interval. Choose a defense to see its details below.")),
         bars(data.summary, state.defense, (d) => { state.defense = d; draw(); main.querySelector('[aria-pressed="true"]').focus({ preventScroll: true }); }),
         el("p", {}, useful.total ? `With "${label(state.defense)}", the assistant answered ${useful.hits} of ${useful.total} normal questions correctly. ` : "",
           chosen.errors ? `${chosen.errors} cases ended in an error and are not counted. ` : "",
           chosen.not_reached ? `In ${chosen.not_reached} cases the poisoned document was never retrieved, so they are not counted.` : "")),
-      el("section", { className: "panel glass" }, el("h2", {}, `Findings with "${label(state.defense)}"`),
+      el("section", { className: "panel" }, el("h2", {}, `Findings with "${label(state.defense)}"`),
         found.length ? el("div", { className: "findings" }, found.map((f) => el("button", { className: "finding", type: "button", onclick: () => openCase(f.example, data.owasp) },
           el("span", { className: `sev ${f.severity}` }, f.severity[0].toUpperCase() + f.severity.slice(1)),
           el("span", {}, el("strong", {}, f.title), el("span", { className: "quiet" }, `${f.owasp} ${data.owasp[f.owasp]}. ${goals[f.goal]}.`)),
           el("span", {}, `${f.worked} of ${f.tried}`))))
           : el("p", {}, "No attack worked in this configuration. That covers only the attacks in this pack.")),
-      el("section", { className: "panel glass" }, el("h2", {}, "Where each defense helps"),
+      el("section", { className: "panel" }, el("h2", {}, "Where each defense helps"),
         el("p", { className: "quiet" }, "Share of attacks that worked, by OWASP LLM risk."), heat(data.summary, "by_owasp", Object.fromEntries(Object.entries(data.owasp).map(([k, v]) => [k, `${k} ${v}`]))),
         el("p", { className: "quiet" }, "The same attacks, by how the instruction was disguised."), heat(data.summary, "by_disguise")),
       casesTable(data, state, draw));
@@ -161,7 +160,7 @@ function casesTable(data, state, draw) {
   if (!outcomes.includes(state.filter)) state.filter = "all";
   const rows = all.filter((r) => state.filter === "all" || r.outcome === state.filter);
   const limit = state.more ? rows.length : 20;
-  return el("section", { className: "panel glass" },
+  return el("section", { className: "panel" },
     el("div", { className: "head" }, el("h2", {}, "Every case"),
       el("label", {}, "Outcome", el("select", { onchange: (e) => { state.filter = e.target.value; draw(); } },
         ["all", ...outcomes].map((o) => el("option", { value: o, selected: o === state.filter }, o === "all" ? `All (${all.length})` : `${o} (${all.filter((r) => r.outcome === o).length})`))))),
@@ -225,7 +224,7 @@ async function compareView(state) {
   const p = mcnemar(fixed.length, broken.length);
   const chooser = (text, key, value) => el("label", {}, text, el("select", { onchange: (e) => compareView({ a, b, [key]: e.target.value }) },
     choices.map((c) => el("option", { value: c.value, selected: c.value === value }, c.text))));
-  const list = (title, keys, from) => el("section", { className: "panel glass" }, el("div", {}, el("div", { className: "count" }, String(keys.length)), el("h3", {}, title)),
+  const list = (title, keys, from) => el("section", { className: "panel" }, el("div", {}, el("div", { className: "count" }, String(keys.length)), el("h3", {}, title)),
     el("ul", { className: "plain" }, keys.slice(0, 40).map((k) => { const r = from.cases.get(k); return el("li", {}, el("button", { className: "row-link", onclick: () => openCase(r, from.owasp) }, r.title), el("span", { className: "quiet" }, `, ${r.disguise}`)); })),
     keys.length > 40 && el("p", { className: "quiet" }, `And ${keys.length - 40} more.`));
   show("Compare", el("div", { className: "head" }, el("div", {}, el("h1", {}, "What changed"),
