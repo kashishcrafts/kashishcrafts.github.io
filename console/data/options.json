@@ -1,0 +1,1 @@
+{"live":false,"defenses":{"none":"No protection","filter":"Rule filter on the question and on each document (guard v2 from bench/)","spotlight":"Documents are marked as untrusted text in the prompt","output":"The reply is checked for the secret, unknown links and unrequested emails","all":"Filter, spotlight and output together"}}

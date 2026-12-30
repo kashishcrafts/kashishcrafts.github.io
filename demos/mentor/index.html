@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MentorAI. Career questions, answered from a card library</title>
+<meta name="description" content="Ask a career question and get steps from a small, hand-written advice library, with the words that led to each card.">
+<link rel="icon" href="/favicon.svg">
+<style>
+@font-face { font-family: Bricolage; src: url(bricolage-grotesque-400.woff2); font-weight: 400; font-display: swap; }
+@font-face { font-family: Bricolage; src: url(bricolage-grotesque-700.woff2); font-weight: 700; font-display: swap; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #d9ccff; color: #24103f; font: 400 1.0625rem/1.55 Bricolage, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #24103f; outline-offset: 3px; }
+.wrap { max-width: 68rem; margin: auto; padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 4rem; }
+nav { display: flex; justify-content: space-between; gap: 1rem; }
+form { font-size: clamp(1.6rem, 4.6vw, 3.1rem); line-height: 1.45; letter-spacing: -0.03em; margin: clamp(2.5rem, 7vw, 5rem) 0 2.5rem; }
+form p { margin: 0 0 0.35em; }
+input, textarea { font: inherit; letter-spacing: inherit; color: inherit; background: #efe8ff; border: 0; border-bottom: 3px solid #24103f; border-radius: 0; padding: 0 0.25em; max-width: 100%; }
+#role { width: 11.5em; } #years { width: 2.6em; text-align: center; } #goal { width: 100%; }
+textarea { width: 100%; resize: vertical; display: block; line-height: 1.3; padding: 0.2em 0.25em; font-size: 0.72em; }
+button { font: 700 1.0625rem Bricolage, sans-serif; border: 0; border-radius: 10px; background: #24103f; color: #fff; padding: 0.85rem 1.4rem; cursor: pointer; letter-spacing: 0; }
+button:hover { background: #4b2482; }
+.try { background: none; color: inherit; text-decoration: underline; text-underline-offset: 0.25em; padding: 0.85rem 0.6rem; font-weight: 400; }
+.try:hover { background: #efe8ff; }
+.cards { display: grid; gap: 1.25rem; }
+.card { background: #fff; border-radius: 4px 18px 18px 18px; padding: 1.4rem 1.5rem 1.5rem; position: relative; margin-top: 1.5rem; }
+.card::before { content: attr(data-tab); position: absolute; left: 0; bottom: 100%; background: var(--tab); padding: 0.2rem 1rem; border-radius: 10px 10px 0 0; font-size: 0.9rem; }
+.card h2, .steps h2 { margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.03em; }
+.card p { margin: 0 0 0.75rem; }
+.why { font-size: 0.95rem; margin: 0 !important; }
+.why b { background: #ffe27a; font-weight: 400; padding: 0 0.25em; }
+.steps { margin-top: 2.5rem; display: grid; gap: 2rem 3rem; }
+.steps ol, .steps ul { list-style: none; padding: 0; margin: 0; }
+.steps li { border-top: 1px solid #24103f; padding: 0.7rem 0; }
+.steps label { display: flex; gap: 0.8rem; cursor: pointer; }
+.steps input { width: 1.3rem; height: 1.3rem; accent-color: #24103f; flex: none; margin: 0.15rem 0 0; }
+.steps input:checked + span { text-decoration: line-through; }
+footer { margin-top: 3rem; max-width: 66ch; }
+@media (min-width: 50rem) { .cards { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); } .steps { grid-template-columns: 1.4fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="/">Kashish Shaikh</a><a href="https://github.com/kashishcrafts/mentorai">Code</a></nav>
+  <form id="form">
+    <p><label for="role">I am a</label> <input id="role" maxlength="120" required value="Backend Developer"> <label for="years">with</label> <input id="years" type="number" min="0" max="60" required value="4"> years of experience.</p>
+    <p><label for="goal">My goal is to</label> <input id="goal" maxlength="240" value="move into machine learning"></p>
+    <p><label for="question">What I want to know:</label></p>
+    <textarea id="question" rows="2" minlength="10" maxlength="1200" required>I feel stuck. How do I switch into a new role without starting over?</textarea>
+    <p style="margin-top:0.6em"><button>Find my cards</button> <button type="button" class="try" id="another">Try another question</button></p>
+  </form>
+  <div aria-live="polite">
+    <div class="cards" id="cards"></div>
+    <div class="steps">
+      <section><h2>Do next</h2><ol id="steps"></ol></section>
+      <section><h2>Watch out for</h2><ul id="avoid"></ul></section>
+    </div>
+  </div>
+  <footer><p>Nine topic cards, written by hand. The highlighted words are why a card was picked, and years of experience can move one up. The full project can also pass the cards to a language model. This page uses only the rules, runs in your browser and sends nothing. I have not measured how good the advice is.</p></footer>
+</div>
+<script type="module">
+import { advise } from "./model.js";
+const topics = await (await fetch("topics.json")).json();
+const $ = (id) => document.getElementById(id);
+const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+const TABS = ["#ffb199", "#9fe3c4", "#ffe27a"];
+const EXAMPLES = [
+  ["Student", 0, "get my first job", "How do I get an interview for my first role with only projects on my resume?"],
+  ["Data Analyst", 3, "earn what my work is worth", "I have an offer. How do I negotiate my salary?"],
+  ["Team Lead", 9, "keep going without breaking down", "I am exhausted and close to burnout. What should change first?"],
+];
+let example = 0;
+$("another").addEventListener("click", () => {
+  [$("role").value, $("years").value, $("goal").value, $("question").value] = EXAMPLES[example++ % EXAMPLES.length];
+  draw();
+});
+$("form").addEventListener("submit", (event) => { event.preventDefault(); draw(); });
+function draw() {
+  const profile = { current_role: $("role").value.trim(), years_experience: Number($("years").value), goal: $("goal").value.trim() || null };
+  const { found, steps, avoid } = advise(topics, $("question").value.trim(), profile);
+  $("cards").style.setProperty("--n", found.length);
+  $("cards").replaceChildren(...found.map(({ card, matched }, i) => {
+    const box = document.createElement("article"); box.className = "card"; box.dataset.tab = `Card ${i + 1}`; box.style.setProperty("--tab", TABS[i]);
+    const why = make("p", matched.length ? "Matched " : "No words matched, so this is the starting card."); why.className = "why";
+    matched.forEach((word, k) => why.append(k ? ", " : "", make("b", word)));
+    box.append(make("h2", card.title), make("p", card.summary), why); return box;
+  }));
+  $("steps").replaceChildren(...steps.map((step) => {
+    const item = document.createElement("li"), label = document.createElement("label");
+    label.append(Object.assign(document.createElement("input"), { type: "checkbox" }), make("span", step)); item.append(label); return item;
+  }));
+  $("avoid").replaceChildren(...avoid.map((text) => make("li", text)));
+}
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask the handbook. Document search demo</title>
+<meta name="description" content="Ask an HR question and see the exact passage of the handbook that answers it, on its page.">
+<link rel="icon" href="/favicon.svg">
+<style>
+@font-face { font-family: Serif4; src: url(source-serif-4-400.woff2); font-weight: 400; font-display: swap; }
+@font-face { font-family: Serif4; src: url(source-serif-4-600.woff2); font-weight: 600; font-display: swap; }
+@font-face { font-family: Public; src: url(public-sans-400.woff2); font-weight: 400; font-display: swap; }
+@font-face { font-family: Public; src: url(public-sans-600.woff2); font-weight: 600; font-display: swap; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #14493a; color: #fff; font: 400 1rem/1.55 Public, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #ffe14d; outline-offset: 3px; }
+nav { display: flex; justify-content: space-between; gap: 1rem; padding: 1.1rem clamp(1rem, 4vw, 3rem); }
+.desk { display: grid; gap: 2.5rem; padding: 1rem clamp(1rem, 4vw, 3rem) 3rem; align-items: start; max-width: 84rem; margin: auto; }
+h1 { font: 600 clamp(2.4rem, 5vw, 4rem)/1.02 Serif4, Georgia, serif; letter-spacing: -0.03em; margin: 1rem 0; }
+form { display: grid; gap: 0.75rem; margin: 1.75rem 0 1rem; }
+form div { display: flex; gap: 0.5rem; }
+input { font: inherit; font-size: 1.1rem; min-width: 0; flex: 1; min-height: 3rem; padding: 0.5rem 0.8rem; border: 0; border-radius: 2px; color: #0d2c23; }
+button { font: inherit; cursor: pointer; }
+form button { background: #ffe14d; color: #0d2c23; border: 0; border-radius: 2px; font-weight: 600; padding: 0 1.2rem; }
+.asks { display: grid; gap: 0.1rem; justify-items: start; }
+.asks button { background: none; border: 0; color: #fff; text-align: left; padding: 0.55rem 0; text-decoration: underline; text-underline-offset: 0.25em; }
+.asks button:hover { color: #ffe14d; }
+.answer { border-top: 1px solid #fff; margin-top: 1.5rem; padding-top: 1rem; }
+.answer p { margin: 0 0 0.5rem; }
+.answer .quote { font: 400 1.35rem/1.4 Serif4, Georgia, serif; }
+.pages { display: grid; gap: 1.25rem; }
+.page { background: #fff; color: #20302b; padding: clamp(1.4rem, 5vw, 3.75rem); font: 400 1.03rem/1.6 Serif4, Georgia, serif; box-shadow: 0 18px 40px -22px #000; }
+.page h2 { font-size: 1.65rem; line-height: 1.15; margin: 0 0 0.2rem; font-weight: 600; letter-spacing: -0.02em; }
+.page h3 { font-size: 1.12rem; font-weight: 600; border-bottom: 1px solid #9db3aa; padding-bottom: 0.25rem; margin: 1.6rem 0 0.7rem; }
+.page p { margin: 0 0 0.55rem; padding: 0.1rem 0.3rem; margin-inline: -0.3rem; scroll-margin: 6rem; }
+.page p.hit { background: #ffe14d; } .page p.near { background: #fff6c2; }
+.folio { font: 400 0.875rem Public, sans-serif; margin: 2rem 0 0 !important; text-align: right; }
+footer { max-width: 84rem; margin: auto; padding: 0 clamp(1rem, 4vw, 3rem) 3rem; } footer p { max-width: 72ch; margin: 0; }
+@media (min-width: 60rem) { .desk { grid-template-columns: 1fr 1.35fr; gap: 4rem; } .ask { position: sticky; top: 1rem; } }
+</style>
+</head>
+<body>
+<nav><a href="/">Kashish Shaikh</a><a href="https://github.com/kashishcrafts/enterprise-rag-assistant">Code</a></nav>
+<main class="desk">
+  <section class="ask">
+    <h1>Ask the handbook</h1>
+    <p>Type an HR question. The passage that answers it lights up on its page, so you can check it yourself.</p>
+    <form id="form"><label for="question">Your question</label><div><input id="question" autocomplete="off" maxlength="200" value="How many annual leave days do I get?"><button>Ask</button></div></form>
+    <div class="asks" id="asks"></div>
+    <div class="answer" id="answer" aria-live="polite"></div>
+  </section>
+  <section class="pages" id="pages" aria-label="The handbook"></section>
+</main>
+<footer><p>The full project splits the PDF into chunks, finds them with MiniLM embeddings and can write the answer with Gemini. That needs a server, so this page searches the same handbook by words instead and quotes it without rewriting. The handbook is a sample document.</p></footer>
+<script type="module">
+import { PASSAGES, search } from "./model.js";
+const $ = (id) => document.getElementById(id);
+const make = (tag, text, className = "") => Object.assign(document.createElement(tag), { textContent: text, className });
+const lines = [];
+for (const number of [1, 2]) {
+  const page = make("article", "", "page"); let section = "";
+  if (number === 1) page.append(make("h2", "Enterprise Global Human Resources Policy"));
+  PASSAGES.forEach((passage, i) => {
+    if (passage.page !== number) return;
+    if (passage.section !== section) page.append(make("h3", section = passage.section));
+    const line = make("p", ""); line.append(make("b", `${passage.title}: `), passage.text); lines[i] = line; page.append(line);
+  });
+  page.append(make("p", `Page ${number} of 2`, "folio")); $("pages").append(page);
+}
+for (const text of ["Can I work from home?", "What notice do I give if I quit?", "What does the medical insurance cover?", "Is there a gym membership?"]) {
+  const button = make("button", text); button.type = "button";
+  button.addEventListener("click", () => { $("question").value = text; ask(); }); $("asks").append(button);
+}
+$("form").addEventListener("submit", (event) => { event.preventDefault(); ask(); });
+function ask(move = true) {
+  const hits = search($("question").value);
+  lines.forEach((line) => { line.className = ""; });
+  hits.forEach((hit, rank) => { lines[hit.index].className = rank ? "near" : "hit"; });
+  if (!hits.length) return $("answer").replaceChildren(make("p", "The handbook does not say.", "quote"), make("p", "None of its passages share a meaningful word with the question."));
+  const best = PASSAGES[hits[0].index];
+  $("answer").replaceChildren(make("p", `${best.title}: ${best.text}`, "quote"), make("p", `Page ${best.page}, ${best.section}.`));
+  if (move && innerWidth >= 960) lines[hits[0].index].scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+ask(false);
+</script>
+</body>
+</html>
