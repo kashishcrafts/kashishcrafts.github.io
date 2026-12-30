@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who is about to leave? Customer churn demo</title>
+<meta name="description" content="Set up a telecom customer and see, line by line, what makes the model think they will cancel.">
+<link rel="icon" href="/favicon.svg">
+<style>
+@font-face { font-family: Plex; src: url(ibm-plex-mono-400.woff2); font-weight: 400; font-display: swap; }
+@font-face { font-family: Plex; src: url(ibm-plex-mono-600.woff2); font-weight: 600; font-display: swap; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #b8005a; color: #fff; font: 400 1rem/1.5 Plex, ui-monospace, monospace; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #ffe45c; outline-offset: 3px; }
+.wrap { max-width: 76rem; margin: auto; padding: 1.25rem clamp(1rem, 4vw, 3rem) 4rem; }
+nav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+h1 { font-size: clamp(2rem, 6vw, 4.25rem); line-height: 1; letter-spacing: -0.06em; margin: 3rem 0 1rem; font-weight: 600; }
+.lede { max-width: 58ch; margin: 0 0 2.5rem; }
+.desk { display: grid; gap: 2.5rem; align-items: start; }
+fieldset { border: 0; border-top: 2px solid #fff; margin: 0 0 1.75rem; padding: 1rem 0 0; min-width: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+legend { font-weight: 600; padding: 0 0.75rem 0 0; }
+label { display: grid; gap: 0.35rem; font-size: 0.9rem; }
+select, button { font: inherit; min-height: 2.75rem; border: 2px solid #fff; background: #b8005a; color: #fff; padding: 0.4rem 0.6rem; width: 100%; }
+select option { color: #000; background: #fff; }
+select:disabled { opacity: 0.55; }
+button { cursor: pointer; width: auto; font-weight: 600; }
+button:hover { background: #fff; color: #b8005a; }
+input[type=range] { width: 100%; accent-color: #fff; height: 1.75rem; }
+output { font-weight: 600; }
+.presets { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.75rem; }
+.bill { background: #fff; color: #17070f; padding: clamp(1.25rem, 3vw, 2.25rem); --n: 1.1rem;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--n) 100%; padding-bottom: 2.5rem; }
+.bill h2 { margin: 0; font-size: 1rem; }
+.bill .due { font-size: clamp(3.5rem, 11vw, 6.5rem); line-height: 1; letter-spacing: -0.08em; font-weight: 600; margin: 0.6rem 0 0.2rem; }
+.bill hr { border: 0; border-top: 2px dashed #17070f; margin: 1.25rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+td { padding: 0.35rem 0; vertical-align: top; }
+td:last-child { text-align: right; white-space: nowrap; padding-left: 1rem; font-weight: 600; }
+.up td:last-child { color: #b8005a; }
+.down td:last-child { color: #00643c; }
+.small { font-size: 0.85rem; }
+footer { margin-top: 3rem; max-width: 70ch; }
+@media (min-width: 60rem) { .desk { grid-template-columns: 1.15fr 1fr; } .bill { position: sticky; top: 1rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="/">Kashish Shaikh</a><a href="https://github.com/kashishcrafts/Customer-Churn-Prediction-System">Code</a></nav>
+  <h1>Who is about to leave?</h1>
+  <p class="lede">Set up a phone customer. The bill shows how likely they are to cancel, and which of their choices add to it or take from it.</p>
+  <div class="desk">
+    <form id="form" autocomplete="off">
+      <div class="presets" id="presets"></div>
+      <fieldset><legend>Account</legend>
+        <label>Months as a customer <span><output id="tenure-out"></output></span><input type="range" id="tenure" min="0" max="72"></label>
+        <label>Monthly charge <span>$<output id="monthly-out"></output></span><input type="range" id="monthly" min="18" max="120"></label>
+        <span id="account" style="display:contents"></span>
+      </fieldset>
+      <fieldset id="services"><legend>Services</legend></fieldset>
+      <fieldset id="person"><legend>Person</legend></fieldset>
+    </form>
+    <section class="bill" aria-live="polite" aria-labelledby="due-title">
+      <h2 id="due-title">Chance of cancelling</h2>
+      <p class="due" id="due">0%</p>
+      <p id="verdict" style="margin:0"></p>
+      <hr>
+      <table><tbody id="lines"></tbody></table>
+      <hr>
+      <p class="small" style="margin:0">Compared with an average customer. A plus moves the score toward leaving, a minus toward staying. The amounts are log-odds, the units a logistic regression adds up.</p>
+    </section>
+  </div>
+  <footer class="small">
+    <p>A logistic regression trained on 5,625 telecom customers and tested on 1,407 others: ROC-AUC 0.843. It finds 226 of the 374 who left and misses 148. This page runs the trained model in your browser, and nothing you enter leaves it. Total charges are taken as months times the monthly charge.</p>
+  </footer>
+</div>
+<script type="module">
+import { ADD_ONS, CHOICES, encode, score } from "./model.js";
+const model = await (await fetch("model.json")).json();
+const $ = (id) => document.getElementById(id);
+const groups = { account: ["Contract", "Payment Method", "Paperless Billing"], services: ["Internet Service", "Phone Service", "Multiple Lines", ...ADD_ONS], person: ["Dependents", "Partner", "Senior Citizen", "Gender"] };
+const PRESETS = {
+  "New, on fiber": { tenure: 2, monthly: 95, Contract: "Month-to-month", "Payment Method": "Electronic check", "Paperless Billing": "Yes", "Internet Service": "Fiber optic", "Phone Service": "Yes", "Multiple Lines": "Yes", "Streaming TV": "Yes", "Streaming Movies": "Yes" },
+  "Settled family": { tenure: 60, monthly: 75, Contract: "Two year", "Payment Method": "Credit card (automatic)", "Internet Service": "DSL", "Phone Service": "Yes", Dependents: "Yes", Partner: "Yes", "Online Security": "Yes", "Tech Support": "Yes", "Online Backup": "Yes" },
+  "Phone only": { tenure: 24, monthly: 20, Contract: "One year", "Payment Method": "Mailed check", "Internet Service": "No", "Phone Service": "Yes" },
+};
+const fields = {};
+for (const [id, names] of Object.entries(groups)) for (const name of names) {
+  const label = document.createElement("label"), select = document.createElement("select");
+  label.append(name, select);
+  for (const choice of CHOICES[name]) select.add(new Option(choice, choice));
+  select.addEventListener("change", draw);
+  $(id).append(label); fields[name] = select;
+}
+for (const id of ["tenure", "monthly"]) $(id).addEventListener("input", draw);
+for (const [name, values] of Object.entries(PRESETS)) {
+  const button = Object.assign(document.createElement("button"), { type: "button", textContent: name });
+  button.addEventListener("click", () => fill(values)); $("presets").append(button);
+}
+function fill(values) {
+  for (const [name, select] of Object.entries(fields)) select.value = values[name] ?? CHOICES[name][0];
+  $("tenure").value = values.tenure; $("monthly").value = values.monthly; draw();
+}
+function describe(feature, value, customer) {
+  if (feature === "Tenure Months") return `${value} months as a customer`;
+  if (feature === "Monthly Charges") return `$${value} a month`;
+  if (feature === "Total Charges") return `$${value.toLocaleString("en-US")} paid so far`;
+  if (feature === "CLTV") return "Lifetime value";
+  const name = feature.slice(0, feature.lastIndexOf("_"));
+  return `${name}: ${customer[name].toLowerCase()}`;
+}
+function draw() {
+  const tenure = Number($("tenure").value), monthly = Number($("monthly").value);
+  $("tenure-out").value = tenure; $("monthly-out").value = monthly;
+  for (const name of ADD_ONS) fields[name].disabled = fields["Internet Service"].value === "No";
+  fields["Multiple Lines"].disabled = fields["Phone Service"].value === "No";
+  const customer = Object.fromEntries(Object.entries(fields).map(([name, select]) => [name, select.disabled ? "not available" : select.value]));
+  const row = encode(model, { ...Object.fromEntries(Object.entries(fields).map(([n, s]) => [n, s.value])), "Tenure Months": tenure, "Monthly Charges": monthly, "Total Charges": tenure * monthly, CLTV: 4400 });
+  const { parts, probability } = score(model, row);
+  $("due").textContent = `${Math.round(probability * 100)}%`;
+  $("verdict").textContent = probability >= 0.5 ? "The model says this customer leaves." : "The model says this customer stays.";
+  const lines = new Map();                       // options of one question belong on one line
+  model.features.forEach((feature, i) => {
+    const key = i < 4 ? feature : feature.slice(0, feature.lastIndexOf("_"));
+    const line = lines.get(key) ?? { text: describe(feature, row[i], customer), amount: 0 };
+    line.amount += parts[i]; lines.set(key, line);
+  });
+  const top = [...lines.values()].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+  const shown = top.slice(0, 8), rest = top.slice(8).reduce((sum, line) => sum + line.amount, 0);
+  $("lines").replaceChildren(...[...shown, { text: "Everything else", amount: rest }].map(({ text, amount }) => {
+    const tr = document.createElement("tr"); tr.className = amount > 0 ? "up" : "down";
+    tr.append(Object.assign(document.createElement("td"), { textContent: text }), Object.assign(document.createElement("td"), { textContent: `${amount > 0 ? "+" : "−"}${Math.abs(amount).toFixed(2)}` }));
+    return tr;
+  }));
+}
+fill(PRESETS["New, on fiber"]);
+</script>
+</body>
+</html>
